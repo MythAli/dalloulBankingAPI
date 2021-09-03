@@ -11,7 +11,7 @@ app.use(express.json());
 app.use('/api', router);
 
 app.get('/', (req, res) => {
-  res.json('Hello There, it worked again!');
+  res.json('Hello There, it worked again & again!');
 });
 
 app.listen(port, () => {
