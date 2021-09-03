@@ -1,0 +1,37 @@
+// const sha256 = require('js-sha256').sha256;
+
+// const { fetchData, changeData } = require('../../db');
+
+// const updatePassHandler = async (req, res) => {
+//   // Recieving client information:
+//   const data = req.body;
+//   const email = data.email && data.email.toLowerCase();
+//   const password = data.password;
+//   const confirmPassword = data.confirmPassword;
+
+//   // Checking if required info was inputed:
+//   const error = verifyRequiredFields({ email, password, confirmPassword });
+//   if (error.length) return res.send({ error });
+
+//   // Hashing password
+//   const hashedPassword = sha256(password);
+
+//   // Comparing with database:
+//   let response = '';
+//   const dbData = await fetchData(
+//     `SELECT email FROM users WHERE email='${email}';`
+//   );
+//   if (!dbData.rows.length) return (response = 'The inputed email is incorrect');
+//   if (password !== confirmPassword)
+//     return (response = 'Your passwords do not match');
+
+//   // Changing password:
+//   changeData(
+//     `UPDATE users SET password='${hashedPassword}' WHERE email='${email}';`
+//   );
+//   response = 'Password changed successfully';
+
+//   res.json({ data: response });
+// };
+
+// module.exports = updatePassHandler;
