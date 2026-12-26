@@ -22,7 +22,8 @@ const registerHandler = async (req, res) => {
   try {
     // Comparing used emails:
     const dbData = await fetchData(
-      `SELECT email FROM users WHERE email='${email}';`
+      'SELECT email FROM users WHERE email = $1;',
+      [email],
     );
     if (dbData.rows && dbData.rows.length)
       return res.send({
@@ -30,9 +31,10 @@ const registerHandler = async (req, res) => {
       });
 
     //Registering account:
-    await changeData(`
-        INSERT INTO users (email, first_name, last_name, password) VALUES ('${email}', '${firstName}', '${lastName}', '${hashedPassword}');
-    `);
+    await changeData(
+      'INSERT INTO users (email, first_name, last_name, password) VALUES ($1, $2, $3, $4);',
+      [email, firstName, lastName, hashedPassword],
+    );
     res.send({
       data: `Thank you ${firstName} for banking with us, your account has been registered successfully!`,
     });

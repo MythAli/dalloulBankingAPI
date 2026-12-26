@@ -19,7 +19,8 @@
 //   // Comparing with database:
 //   let response = '';
 //   const dbData = await fetchData(
-//     `SELECT email FROM users WHERE email='${email}';`
+//     'SELECT email FROM users WHERE email = $1;',
+//     [email],
 //   );
 //   if (!dbData.rows.length) return (response = 'The inputed email is incorrect');
 //   if (password !== confirmPassword)
@@ -27,7 +28,8 @@
 
 //   // Changing password:
 //   changeData(
-//     `UPDATE users SET password='${hashedPassword}' WHERE email='${email}';`
+//     'UPDATE users SET password = $1 WHERE email = $2;',
+//     [hashedPassword, email],
 //   );
 //   response = 'Password changed successfully';
 

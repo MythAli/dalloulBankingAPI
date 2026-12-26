@@ -28,7 +28,8 @@ const loginHandler = async (req, res) => {
   // Comparing with database:
   try {
     const dbData = await fetchData(
-      `SELECT email, password FROM users WHERE email='${email}';`
+      'SELECT email, password FROM users WHERE email = $1;',
+      [email],
     );
     if (!dbData.rows.length || !(dbData.rows[0].password === inpHashPassword)) {
       throw new Error('Your email or password are incorrect!');

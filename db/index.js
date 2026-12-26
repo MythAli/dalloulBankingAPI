@@ -9,11 +9,12 @@ module.exports = {
   pool,
 };
 
-module.exports.fetchData = async cmd => {
-  const res = await pool.query(cmd);
+// User input goes in "params" ($1, $2, ...), never in the SQL text, to prevent SQL injection.
+module.exports.fetchData = async (cmd, params) => {
+  const res = await pool.query(cmd, params);
   return res;
 };
 
-module.exports.changeData = async cmd => {
-  await pool.query(cmd);
+module.exports.changeData = async (cmd, params) => {
+  await pool.query(cmd, params);
 };
