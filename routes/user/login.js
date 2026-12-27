@@ -1,8 +1,7 @@
-const sha256 = require('js-sha256').sha256;
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-const { fetchData } = require('../../db');
+const checkCredentials = require('../../helpers/checkCredentials');
 const { loginValidation } = require('../../helpers/validation');
 
 const generateAccessTokens = userData => {
@@ -22,16 +21,9 @@ const loginHandler = async (req, res) => {
   const email = data.email && data.email.toLowerCase();
   const password = data.password;
 
-  // Hashing password:
-  const inpHashPassword = sha256(password);
-
   // Comparing with database:
   try {
-    const dbData = await fetchData(
-      'SELECT email, password FROM users WHERE email = $1;',
-      [email],
-    );
-    if (!dbData.rows.length || !(dbData.rows[0].password === inpHashPassword)) {
+    if (!(await checkCredentials(email, password))) {
       throw new Error('Your email or password are incorrect!');
     }
 

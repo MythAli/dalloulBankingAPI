@@ -1,4 +1,4 @@
-const sha256 = require('js-sha256').sha256;
+const bcrypt = require('bcryptjs');
 
 const { fetchData, changeData } = require('../../db');
 const { registerValidation } = require('../../helpers/validation');
@@ -16,9 +16,6 @@ const registerHandler = async (req, res) => {
   const firstName = data.firstName && data.firstName.toLowerCase();
   const lastName = data.lastName && data.lastName.toLowerCase();
 
-  // Hashing password
-  const hashedPassword = sha256(password);
-
   try {
     // Comparing used emails:
     const dbData = await fetchData(
@@ -29,6 +26,9 @@ const registerHandler = async (req, res) => {
       return res.send({
         data: 'The inputed email has already been used before, please try something else!',
       });
+
+    // Hashing password (bcrypt adds a random salt to each one):
+    const hashedPassword = await bcrypt.hash(password, 12);
 
     //Registering account:
     await changeData(

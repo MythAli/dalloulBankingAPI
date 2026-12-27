@@ -7,6 +7,10 @@ const express = require("express");
 const cors = require("cors");
 const jwt = require("jsonwebtoken");
 
+// Importing helpers:
+const checkCredentials = require("./helpers/checkCredentials");
+const { loginValidation } = require("./helpers/validation");
+
 const app = express();
 
 app.use(cors());
@@ -25,7 +29,7 @@ app.post("/token", (req, res) => {
   if (!refreshTokens.includes(refreshToken)) return res.sendStatus(403);
   jwt.verify(refreshToken, process.env.REFRESH_TOKEN_SECRET, (err, user) => {
     if (err) return res.sendStatus(403);
-    const accessToken = generateAccessTokens({ name: user.name });
+    const accessToken = generateAccessTokens({ email: user.email });
     res.json({ accessToken });
   });
 });
@@ -35,19 +39,29 @@ app.delete("/logout", (req, res) => {
   res.sendStatus(204);
 });
 
-app.post("/login", (req, res) => {
-  // Authenticate user with login information:
-  // ...
+app.post("/login", async (req, res) => {
+  // Checking if required info was inputed:
+  const { error } = loginValidation(req.body);
+  if (error) return res.status(400).send(error.details[0].message);
 
-  // Authenticate and serialize the user with json web tokens:
-  const username = req.body.username;
-  const user = { name: username };
+  const email = req.body.email.toLowerCase();
 
-  const accessToken = generateAccessTokens(user);
-  const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET);
-  refreshTokens.push(refreshToken);
+  try {
+    // Authenticate user with login information:
+    if (!(await checkCredentials(email, req.body.password))) {
+      return res.sendStatus(401);
+    }
 
-  res.json({ accessToken, refreshToken });
+    // Serialize the user with json web tokens:
+    const user = { email };
+    const accessToken = generateAccessTokens(user);
+    const refreshToken = jwt.sign(user, process.env.REFRESH_TOKEN_SECRET);
+    refreshTokens.push(refreshToken);
+
+    res.json({ accessToken, refreshToken });
+  } catch (err) {
+    res.sendStatus(500);
+  }
 });
 
 app.get("/ping", (req, res) => {

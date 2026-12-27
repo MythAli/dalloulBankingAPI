@@ -1,4 +1,4 @@
-// const sha256 = require('js-sha256').sha256;
+// const bcrypt = require('bcryptjs');
 
 // const { fetchData, changeData } = require('../../db');
 
@@ -14,7 +14,7 @@
 //   if (error.length) return res.send({ error });
 
 //   // Hashing password
-//   const hashedPassword = sha256(password);
+//   const hashedPassword = await bcrypt.hash(password, 12);
 
 //   // Comparing with database:
 //   let response = '';
